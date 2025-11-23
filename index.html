@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能英语学习平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        /* 顶部导航 */
+        .navbar {
+            background: #4a6cf7;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .progress-bar {
+            flex: 1;
+            min-width: 200px;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4ade80;
+            transition: width 0.3s;
+        }
+
+        /* 页面内容 */
+        .page {
+            display: none;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 分组学习页 */
+        .difficulty-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #4a6cf7;
+            background: white;
+            color: #4a6cf7;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .difficulty-btn.active {
+            background: #4a6cf7;
+            color: white;
+        }
+
+        .group-progress {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            transition: background 0.3s;
+        }
+
+        .progress-dot.completed {
+            background: #4ade80;
+        }
+
+        .word-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .word {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .phonetic {
+            font-size: 1.5rem;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .meaning {
+            font-size: 1.25rem;
+            color: #334155;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .example {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-style: italic;
+            color: #475569;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #4a6cf7;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3b5bdb;
+        }
+
+        .btn-success {
+            background: #4ade80;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f87171;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #94a3b8;
+            color: white;
+        }
+
+        /* AI辅助页 */
+        .ai-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #64748b;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #4a6cf7;
+            border-bottom-color: #4a6cf7;
+        }
+
+        .ai-content {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 400px;
+        }
+
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .message.ai {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 1rem;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .message.user .message-content {
+            background: #4a6cf7;
+            color: white;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .story-content {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: #334155;
+        }
+
+        .story-content .word-highlight {
+            background: #fde047;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 单词库页 */
+        .wordbank-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .word-item {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .import-section {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: #f0f9ff;
+            border-radius: 12px;
+        }
+
+        /* 复习页 */
+        .review-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 3rem;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .review-word {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #1e293b;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option-btn {
+            padding: 1.5rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .option-btn:hover {
+            border-color: #4a6cf7;
+        }
+
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: #4ade80;
+        }
+
+        .option-btn.wrong {
+            background: #fef2f2;
+            border-color: #f87171;
+        }
+
+        .review-stats {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .review-queue {
+            font-size: 1.2rem;
+            color: #4a6cf7;
+            font-weight: 500;
+        }
+
+        /* 进度页 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4a6cf7;
+        }
+
+        .stat-label {
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+
+        .chart-container {
+            background: #f8fafc;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: 400px;
+        }
+
+        .settings-panel {
+            margin-top: 2rem;
+            background: #f0f9ff;
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        .setting-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-item label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .setting-item input, .setting-item select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        /* 通知样式 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4ade80;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .nav-links {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .nav-links a {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .word {
+                font-size: 2rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page {
+                padding: 1rem;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4a6cf7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航 -->
+        <nav class="navbar">
+            <div class="logo">🎯 AI英语学习平台</div>
+            <ul class="nav-links">
+                <li><a href="#" data-page="group-learning">分组学习</a></li>
+                <li><a href="#" data-page="ai-assistant">AI辅助</a></li>
+                <li><a href="#" data-page="wordbank">单词库</a></li>
+                <li><a href="#" data-page="review">智能复习</a></li>
+                <li><a href="#" data-page="progress">学习进度</a></li>
+            </ul>
+            <div class="progress-bar">
+                <div class="progress-fill" id="todayProgress" style="width: 0%"></div>
+            </div>
+        </nav>
+
+        <!-- 分组学习页 -->
+        <div class="page active" id="group-learning">
+            <h2>📚 分组学习系统</h2>
+            
+            <div class="difficulty-selector">
+                <button class="difficulty-btn active" data-level="cet4">大学英语四级</button>
+                <button class="difficulty-btn" data-level="cet6">大学英语六级</button>
+                <button class="difficulty-btn" data-level="tem4">英语专业四级</button>
+                <button class="difficulty-btn" data-level="tem8">英语专业八级</button>
+            </div>
+
+            <div class="filter-group">
+                <select id="categorySelect">
+                    <option value="">全部分类</option>
+                    <option value="business">商务</option>
+                    <option value="travel">旅游</option>
+                    <option value="daily">日常</option>
+                    <option value="academic">学术</option>
+                    <option value="tech">技术</option>
+                </select>
+            </div>
+
+            <div class="group-progress" id="groupProgress"></div>
+
+            <div id="wordCardContainer"></div>
+
+            <div class="card-actions">
+                <button class="btn btn-primary" id="pronounceBtn">🔊 发音</button>
+                <select id="voiceAccent">
+                    <option value="en-US">美音</option>
+                    <option value="en-GB">英音</option>
+                </select>
+                <input type="range" id="voiceRate" min="0.5" max="2" step="0.1" value="1">
+                <span id="rateDisplay">1.0x</span>
+                <button class="btn btn-success" id="knownBtn">✅ 认识</button>
+                <button class="btn btn-danger" id="unknownBtn">❌ 不认识</button>
+                <button class="btn btn-secondary" id="nextGroupBtn" style="display:none;">下一组</button>
+            </div>
+        </div>
+
+        <!-- AI辅助页 -->
+        <div class="page" id="ai-assistant">
+            <h2>🤖 AI辅助学习</h2>
+            
+            <div class="ai-tabs">
+                <button class="tab-btn active" data-tab="dialogue">AI对话</button>
+                <button class="tab-btn" data-tab="novel">AI小说</button>
+                <button class="tab-btn" data-tab="dictionary">AI词典</button>
+            </div>
+
+            <div class="ai-content">
+                <div class="tab-panel active" id="dialoguePanel">
+                    <div class="chat-container" id="chatContainer"></div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="输入回复...">
+                        <button class="btn btn-primary" id="sendBtn">发送</button>
+                        <button class="btn btn-secondary" id="startDialogueBtn">开始新对话</button>
+                    </div>
+                </div>
+
+                <div class="tab-panel" id="novelPanel">
+                    <button class="btn btn-primary" id="generateStoryBtn">生成今日故事</button>
+                    <div class="loading" id="storyLoading" style="display:none;"></div>
+                    <div class="story-content" id="storyContent"></div>
+                </div>
+
+                <div class="tab-panel" id="dictionaryPanel">
+                    <div class="chat-input">
+                        <input type="text" id="dictInput" placeholder="输入单词查询...">
+                        <button class="btn btn-primary" id="queryBtn">查询</button>
+                    </div>
+                    <div id="dictionaryResult"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 单词库页 -->
+        <div class="page" id="wordbank">
+            <h2>📖 单词库管理</h2>
+            
+            <div class="wordbank-header">
+                <input type="text" id="searchInput" placeholder="搜索单词..." style="flex:1;">
+                <select id="filterCategory">
+                    <option value="">全部分类</option>
+                    <option value="business">商务</option>
+                    <option value="travel">旅游</option>
+                    <option value="daily">日常</option>
+                    <option value="academic">学术</option>
+                    <option value="tech">技术</option>
+                </select>
+                <select id="filterDifficulty">
+                    <option value="">全部难度</option>
+                    <option value="easy">简单</option>
+                    <option value="medium">中等</option>
+                    <option value="hard">困难</option>
+                </select>
+                <select id="filterMastered">
+                    <option value="">全部状态</option>
+                    <option value="learned">已掌握</option>
+                    <option value="reviewing">复习中</option>
+                    <option value="difficult">困难词</option>
+                </select>
+            </div>
+
+            <div class="word-list" id="wordList"></div>
+
+            <div class="import-section">
+                <h3>📥导入单词（CSV格式）</h3>
+                <p>格式：单词,音标,释义,例句,分类,难度</p>
+                <input type="file" id="csvFile" accept=".csv">
+                <button class="btn btn-primary" id="importBtn">导入</button>
+            </div>
+        </div>
+
+        <!-- 智能复习页 -->
+        <div class="page" id="review">
+            <h2>🔄 智能复习系统</h2>
+            
+            <div class="review-stats">
+                <div class="review-queue">待复习单词：<span id="reviewCount">0</span>个</div>
+                <div id="reviewProgress"></div>
+            </div>
+
+            <div id="reviewContainer">
+                <div class="review-card" id="reviewCard">
+                    <p style="text-align:center;color:#64748b;">当前没有需要复习的单词</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 进度页 -->
+        <div class="page" id="progress">
+            <h2>📊 学习进度追踪</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalWords">0</div>
+                    <div class="stat-label">总词汇量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todayLearned">0</div>
+                    <div class="stat-label">今日学习</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="reviewPending">0</div>
+                    <div class="stat-label">待复习</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="streakDays">0</div>
+                    <div class="stat-label">连续天数</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="progressChart"></canvas>
+            </div>
+
+            <div class="settings-panel">
+                <h3>⚙️ 学习设置</h3>
+                <div class="setting-item">
+                    <label>每日学习目标</label>
+                    <input type="number" id="dailyGoal" value="10" min="5" max="50">
+                </div>
+                <div class="setting-item">
+                    <label>复习提醒时间</label>
+                    <input type="time" id="reminderTime" value="20:00">
+                </div>
+                <div class="setting-item">
+                    <label>难度因子调整</label>
+                    <select id="difficultyAdjustment">
+                        <option value="normal">标准</option>
+                        <option value="easy">简单模式</option>
+                        <option value="hard">困难模式</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="saveSettings">保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知 -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // ==================== 配置与初始化 ====================
+        const KIMI_API_KEY = 'sk-LaP3ofHPzUojd6JUzE9sqnbQprOeGyeXFaqe1v4rhg097kFq';
+        const KIMI_API_URL = 'https://api.moonshot.cn/v1/chat/completions';
+        const KIMI_MODEL = 'moonshot-v1-32k'; // 使用更好的模型
+
+        // IndexedDB管理
+        class Database {
+            constructor() {
+                this.dbName = 'AiEnglishLearningDB';
+                this.version = 1;
+                this.db = null;
+            }
+
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, this.version);
+                    
+                    request.onerror = () => reject(request.error);
+                    request.onsuccess = () => {
+                        this.db = request.result;
+                        this.updateStats();
+                        resolve();
+                    };
+                    
+                    request.onupgradeneeded = (event) => {
+                        const db = event.target.result;
+                        if (!db.objectStoreNames.contains('words')) {
+                            const store = db.createObjectStore('words', { keyPath: 'word' });
+                            store.createIndex('category', 'category', { unique: false });
+                            store.createIndex('difficulty', 'difficulty', { unique: false });
+                            store.createIndex('nextReview', 'nextReview', { unique: false });
+                            store.createIndex('reviewCount', 'reviewCount', { unique: false });
+                        }
+                        if (!db.objectStoreNames.contains('settings')) {
+                            db.createObjectStore('settings', { keyPath: 'key' });
+                        }
+                        if (!db.objectStoreNames.contains('stats')) {
+                            db.createObjectStore('stats', { keyPath: 'date' });
+                        }
+                    };
+                });
+            }
+
+            async addWord(wordData) {
+                const transaction = this.db.transaction(['words'], 'readwrite');
+                const store = transaction.objectStore('words');
+                return new Promise((resolve, reject) => {
+                    const request = store.put(wordData);
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async getWord(word) {
+                const transaction = this.db.transaction(['words'], 'readonly');
+                const store = transaction.objectStore('words');
+                return new Promise((resolve, reject) => {
+                    const request = store.get(word);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async getAllWords(filter = {}) {
+                const transaction = this.db.transaction(['words'], 'readonly');
+                const store = transaction.objectStore('words');
+                return new Promise((resolve, reject) => {
+                    const request = store.openCursor();
+                    const words = [];
+                    request.onsuccess = (event) => {
+                        const cursor = event.target.result;
+                        if (cursor) {
+                            const word = cursor.value;
+                            let match = true;
+                            if (filter.category && filter.category !== word.category) match = false;
+                            if (filter.difficulty && filter.difficulty !== word.difficulty) match = false;
+                            if (filter.mastered) {
+                                if (filter.mastered === 'learned' && word.reviewCount < 3) match = false;
+                                if (filter.mastered === 'reviewing' && word.nextReview <= Date.now()) match = false;
+                                if (filter.mastered === 'difficult' && word.difficultyFactor < 1.0) match = false;
+                            }
+                            if (match) words.push(word);
+                            cursor.continue();
+                        } else {
+                            resolve(words);
+                        }
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async getWordsForReview() {
+                const transaction = this.db.transaction(['words'], 'readonly');
+                const store = transaction.objectStore('words');
+                const now = Date.now();
+                return new Promise((resolve, reject) => {
+                    const request = store.index('nextReview').openCursor(IDBKeyRange.upperBound(now));
+                    const words = [];
+                    request.onsuccess = (event) => {
+                        const cursor = event.target.result;
+                        if (cursor) {
+                            words.push(cursor.value);
+                            cursor.continue();
+                        } else {
+                            resolve(words);
+                        }
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async updateWord(word, updates) {
+                const existing = await this.getWord(word);
+                if (existing) {
+                    Object.assign(existing, updates);
+                    await this.addWord(existing);
+                }
+            }
+
+            async setSetting(key, value) {
+                const transaction = this.db.transaction(['settings'], 'readwrite');
+                const store = transaction.objectStore('settings');
+                return new Promise((resolve, reject) => {
+                    const request = store.put({ key, value });
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async getSetting(key) {
+                const transaction = this.db.transaction(['settings'], 'readonly');
+                const store = transaction.objectStore('settings');
+                return new Promise((resolve, reject) => {
+                    const request = store.get(key);
+                    request.onsuccess = () => resolve(request.result?.value);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async updateStats(date, data) {
+                const existing = await this.getStats(date);
+                const stats = existing ? {...existing, ...data} : {date, ...data};
+                const transaction = this.db.transaction(['stats'], 'readwrite');
+                const store = transaction.objectStore('stats');
+                return new Promise((resolve, reject) => {
+                    const request = store.put(stats);
+                    request.onsuccess = () => resolve();
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async getStats(date) {
+                const transaction = this.db.transaction(['stats'], 'readonly');
+                const store = transaction.objectStore('stats');
+                return new Promise((resolve, reject) => {
+                    const request = store.get(date);
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async getAllStats() {
+                const transaction = this.db.transaction(['stats'], 'readonly');
+                const store = transaction.objectStore('stats');
+                return new Promise((resolve, reject) => {
+                    const request = store.openCursor();
+                    const stats = [];
+                    request.onsuccess = (event) => {
+                        const cursor = event.target.result;
+                        if (cursor) {
+                            stats.push(cursor.value);
+                            cursor.continue();
+                        } else {
+                            resolve(stats);
+                        }
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+        }
+
+        // ==================== 全局变量 ====================
+        const db = new Database();
+        let currentLevel = 'cet4';
+        let currentCategory = '';
+        let currentWordGroup = [];
+        let currentWordIndex = 0;
+        let currentReviewWords = [];
+        let currentReviewIndex = 0;
+        let chart = null;
+
+        // ==================== 工具函数 ====================
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = type === 'success' ? '#4ade80' : '#f87171';
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function showLoading(show = true) {
+            const loading = document.getElementById('storyLoading');
+            loading.style.display = show ? 'inline-block' : 'none';
+        }
+
+        async function callKimiAPI(messages, temperature = 0.7) {
+            try {
+                const response = await fetch(KIMI_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${KIMI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: KIMI_MODEL,
+                        messages: messages,
+                        temperature: temperature
+                    })
+                });
+                
+                if (!response.ok) throw new Error(`API错误: ${response.status}`);
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('Kimi API调用失败:', error);
+                throw error;
+            }
+        }
+
+        // ==================== SRS算法 ====================
+        function calculateNextReview(reviewCount, difficultyFactor, baseDifficulty) {
+            const difficultyMap = {
+                'easy': 1.0,
+                'medium': 1.5,
+                'hard': 2.0
+            };
+            const diffMultiplier = difficultyMap[baseDifficulty] || 1.5;
+            const days = Math.pow(2.5, reviewCount - 1) * difficultyFactor * diffMultiplier;
+            return Date.now() + days * 24 * 60 * 60 * 1000;
+        }
+
+        function adjustDifficultyFactor(currentFactor, success) {
+            if (success) {
+                return Math.min(currentFactor + 0.1, 3.0);
+            } else {
+                return Math.max(currentFactor - 0.2, 0.5);
+            }
+        }
+
+        // ==================== 页面导航 ====================
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = e.target.dataset.page;
+                showPage(page);
+            });
+        });
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageName).classList.add('active');
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageName) {
+                    link.classList.add('active');
+                }
+            });
+
+            // 根据不同页面加载数据
+            if (pageName === 'wordbank') loadWordbank();
+            if (pageName === 'review') loadReview();
+            if (pageName === 'progress') loadProgress();
+        }
+
+        // ==================== 分组学习 ====================
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentLevel = e.target.dataset.level;
+                currentWordGroup = [];
+                currentWordIndex = 0;
+                loadNewWordGroup();
+            });
+        });
+
+        document.getElementById('categorySelect').addEventListener('change', (e) => {
+            currentCategory = e.target.value;
+            if (currentWordGroup.length > 0) {
+                loadNewWordGroup();
+            }
+        });
+
+        document.getElementById('voiceRate').addEventListener('input', (e) => {
+            document.getElementById('rateDisplay').textContent = e.target.value + 'x';
+        });
+
+        document.getElementById('pronounceBtn').addEventListener('click', () => {
+            if (currentWordGroup.length > 0) {
+                pronounceWord(currentWordGroup[currentWordIndex].word);
+            }
+        });
+
+        document.getElementById('knownBtn').addEventListener('click', () => markWord(true));
+        document.getElementById('unknownBtn').addEventListener('click', () => markWord(false));
+        document.getElementById('nextGroupBtn').addEventListener('click', loadNewWordGroup);
+
+        async function loadNewWordGroup() {
+            const container = document.getElementById('wordCardContainer');
+            container.innerHTML = '<div class="loading"></div>';
+            
+            try {
+                // 获取已学单词避免重复
+                const existingWords = await db.getAllWords();
+                const existingSet = new Set(existingWords.map(w => w.word));
+                
+                // 调用Kimi生成新单词
+                const messages = [{
+                    role: 'user',
+                    content: `生成10个${getLevelText(currentLevel)}难度的英语单词，分类为${currentCategory || '综合'}。
+                    要求：
+                    1. 单词不能重复，不能与这些已学单词重复：${Array.from(existingSet).slice(-50).join(',')}
+                    2. 返回JSON格式数组：[{"word":"单词","phonetic":"音标","meaning":"中文释义","example":"英文例句（带中文翻译）","category":"分类","difficulty":"easy|medium|hard"}]
+                    3. 确保单词符合${getLevelText(currentLevel)}水平要求`
+                }];
+
+                const response = await callKimiAPI(messages, 0.5);
+                const words = JSON.parse(response.replace(/```json\n?/g, '').replace(/```\n?/g, ''));
+                
+                currentWordGroup = words.map(w => ({
+                    ...w,
+                    nextReview: Date.now(),
+                    reviewCount: 0,
+                    difficultyFactor: 1.0
+                }));
+                currentWordIndex = 0;
+                
+                displayCurrentWord();
+                updateGroupProgress();
+                
+            } catch (error) {
+                showNotification('生成单词失败，请重试', 'error');
+                container.innerHTML = '<p style="color:red;">生成失败，请检查网络或API配置</p>';
+            }
+        }
+
+        function getLevelText(level) {
+            const map = { cet4: '大学英语四级', cet6: '大学英语六级', tem4: '英语专业四级', tem8: '英语专业八级' };
+            return map[level] || '四级';
+        }
+
+        function displayCurrentWord() {
+            if (currentWordGroup.length === 0 || currentWordIndex >= currentWordGroup.length) return;
+            
+            const word = currentWordGroup[currentWordIndex];
+            const container = document.getElementById('wordCardContainer');
+            
+            container.innerHTML = `
+                <div class="word-card">
+                    <div class="word">${word.word}</div>
+                    <div class="phonetic">${word.phonetic}</div>
+                    <div class="meaning">${word.meaning}</div>
+                    <div class="example">${word.example}</div>
+                </div>
+            `;
+        }
+
+        function updateGroupProgress() {
+            const container = document.getElementById('groupProgress');
+            container.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (i < currentWordIndex) dot.classList.add('completed');
+                container.appendChild(dot);
+            }
+        }
+
+        async function markWord(known) {
+            if (currentWordGroup.length === 0) return;
+            
+            const word = currentWordGroup[currentWordIndex];
+            
+            // 更新复习数据
+            if (known) {
+                word.reviewCount++;
+                word.difficultyFactor = adjustDifficultyFactor(word.difficultyFactor, true);
+            } else {
+                word.difficultyFactor = adjustDifficultyFactor(word.difficultyFactor, false);
+                word.forgotCount = (word.forgotCount || 0) + 1;
+            }
+            
+            word.nextReview = calculateNextReview(word.reviewCount, word.difficultyFactor, word.difficulty);
+            
+            // 存入数据库
+            await db.addWord(word);
+            
+            // 更新统计
+            const today = new Date().toISOString().split('T')[0];
+            await db.updateStats(today, { learned: (await db.getStats(today))?.learned + 1 || 1 });
+            
+            showNotification(known ? '已标记为认识！' : '已记录，会加强复习！');
+            
+            currentWordIndex++;
+            updateGroupProgress();
+            updateTodayProgress();
+            
+            if (currentWordIndex >= currentWordGroup.length) {
+                document.getElementById('wordCardContainer').innerHTML = 
+                    '<div style="text-align:center;"><h3>🎉 本组完成！</h3></div>';
+                document.getElementById('nextGroupBtn').style.display = 'inline-block';
+                showNotification('本组单词学习完成！');
+            } else {
+                displayCurrentWord();
+                document.getElementById('nextGroupBtn').style.display = 'none';
+            }
+        }
+
+        function pronounceWord(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = document.getElementById('voiceAccent').value;
+                utterance.rate = parseFloat(document.getElementById('voiceRate').value);
+                speechSynthesis.speak(utterance);
+            } else {
+                showNotification('您的浏览器不支持语音合成', 'error');
+            }
+        }
+
+        async function updateTodayProgress() {
+            const today = new Date().toISOString().split('T')[0];
+            const stats = await db.getStats(today) || {};
+            const dailyGoal = await db.getSetting('dailyGoal') || 10;
+            const progress = Math.min(((stats.learned || 0) / dailyGoal) * 100, 100);
+            document.getElementById('todayProgress').style.width = progress + '%';
+        }
+
+        // ==================== AI辅助 ====================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                document.getElementById(e.target.dataset.tab + 'Panel').classList.add('active');
+            });
+        });
+
+        // AI对话
+        document.getElementById('startDialogueBtn').addEventListener('click', startNewDialogue);
+        document.getElementById('sendBtn').addEventListener('click', sendChat);
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendChat();
+        });
+
+        async function startNewDialogue() {
+            const container = document.getElementById('chatContainer');
+            container.innerHTML = '<div class="loading"></div>';
+            
+            try {
+                // 获取已学单词
+                const learnedWords = await db.getAllWords();
+                const wordList = learnedWords.slice(-10).map(w => w.word).join(', ');
+                
+                const messages = [{
+                    role: 'user',
+                    content: `你是一名英语陪练伙伴。用户已学习以下单词：${wordList}
+                    请主动发起一段对话，在对话中自然地使用这些单词（至少5个）。
+                    对话要简短友好，适合初学者理解。`
+                }];
+                
+                const response = await callKimiAPI(messages, 0.8);
+                container.innerHTML = `
+                    <div class="message ai">
+                        <div class="message-content">${response}</div>
+                    </div>
+                `;
+                
+                // 高亮已学单词
+                highlightLearnedWords(container);
+                
+            } catch (error) {
+                container.innerHTML = '<p style="color:red;">对话生成失败</p>';
+            }
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const container = document.getElementById('chatContainer');
+            container.innerHTML += `
+                <div class="message user">
+                    <div class="message-content">${message}</div>
+                </div>
+            `;
+            input.value = '';
+            
+            // 添加AI回复
+            const loading = document.createElement('div');
+            loading.className = 'loading';
+            container.appendChild(loading);
+            container.scrollTop = container.scrollHeight;
+            
+            try {
+                const learnedWords = await db.getAllWords();
+                const wordList = learnedWords.slice(-10).map(w => w.word).join(', ');
+                
+                const messages = [
+                    { role: 'system', content: `你是英语陪练伙伴。用户已学单词：${wordList}` },
+                    { role: 'user', content: message }
+                ];
+                
+                const response = await callKimiAPI(messages, 0.8);
+                container.removeChild(loading);
+                container.innerHTML += `
+                    <div class="message ai">
+                        <div class="message-content">${response}</div>
+                    </div>
+                `;
+                container.scrollTop = container.scrollHeight;
+                
+                highlightLearnedWords(container);
+                
+            } catch (error) {
+                container.removeChild(loading);
+                container.innerHTML += '<p style="color:red;">回复失败</p>';
+            }
+        }
+
+        function highlightLearnedWords(container) {
+            // 这里简化处理，实际可以解析并高亮显示的单词
+        }
+
+        // AI小说生成
+        document.getElementById('generateStoryBtn').addEventListener('click', generateStory);
+
+        async function generateStory() {
+            showLoading(true);
+            const container = document.getElementById('storyContent');
+            container.innerHTML = '';
+            
+            try {
+                // 获取今日学习的单词
+                const today = new Date().toISOString().split('T')[0];
+                const stats = await db.getStats(today);
+                const words = await db.getAllWords();
+                const todayWords = words.slice(-10).map(w => w.word).join(', ');
+                
+                const messages = [{
+                    role: 'user',
+                    content: `你是一名英语教育专家。请根据以下单词列表创作一段200字左右的趣味短文：
+                    要求：
+                    1. 必须包含所有提供的单词（用英文原文，括号内标注中文释义）
+                    2. 情节连贯有故事性，适合英语学习者阅读
+                    3. 人物对话自然，使用日常口语表达
+                    4. 难度适中，符合CEFR B1-B2水平
+                    5. 输出格式：中文句子中包含英文单词(中文释义)形式
+                    
+                    单词列表：${todayWords}
+                    类似风格：今天，我踏上了一段新的journey（旅程）。`
+                }];
+                
+                const response = await callKimiAPI(messages, 0.9);
+                container.innerHTML = response;
+                showLoading(false);
+                
+            } catch (error) {
+                showLoading(false);
+                container.innerHTML = '<p style="color:red;">故事生成失败</p>';
+            }
+        }
+
+        // AI词典
+        document.getElementById('queryBtn').addEventListener('click', queryDictionary);
+        document.getElementById('dictInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') queryDictionary();
+        });
+
+        async function queryDictionary() {
+            const word = document.getElementById('dictInput').value.trim();
+            if (!word) return;
+            
+            const result = document.getElementById('dictionaryResult');
+            result.innerHTML = '<div class="loading"></div>';
+            
+            try {
+                const messages = [{
+                    role: 'user',
+                    content: `查询单词"${word}"的详细信息，包括：
+                    1. 音标
+                    2. 中文释义
+                    3. 英文例句及翻译
+                    4. 同义词
+                    5. 反义词
+                    6. 常见搭配
+                    
+                    请以HTML格式返回，便于显示。`
+                }];
+                
+                const response = await callKimiAPI(messages, 0.5);
+                result.innerHTML = response;
+                
+            } catch (error) {
+                result.innerHTML = '<p style="color:red;">查询失败</p>';
+            }
+        }
+
+        // ==================== 单词库 ====================
+        async function loadWordbank() {
+            const words = await db.getAllWords();
+            displayWords(words);
+            updateStats();
+        }
+
+        function displayWords(words) {
+            const container = document.getElementById('wordList');
+            if (words.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#64748b;">暂无单词</p>';
+                return;
+            }
+            
+            container.innerHTML = words.map(word => `
+                <div class="word-item">
+                    <h3>${word.word} <span style="color:#64748b;font-size:0.9rem;">${word.phonetic}</span></h3>
+                    <p>${word.meaning}</p>
+                    <p style="font-size:0.9rem;color:#64748b;margin-top:0.5rem;">
+                        分类：${word.category || '未分类'} | 
+                        难度：${word.difficulty || 'medium'} | 
+                        复习次数：${word.reviewCount || 0}
+                    </p>
+                    <button class="btn btn-primary" onclick="pronounceWord('${word.word}')">发音</button>
+                </div>
+            `).join('');
+        }
+
+        // CSV导入
+        document.getElementById('importBtn').addEventListener('click', async () => {
+            const file = document.getElementById('csvFile').files[0];
+            if (!file) {
+                showNotification('请选择CSV文件', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const lines = e.target.result.split('\n').filter(line => line.trim());
+                    let imported = 0;
+                    
+                    for (const line of lines) {
+                        const [word, phonetic, meaning, example, category, difficulty] = line.split(',').map(s => s.trim());
+                        if (word && meaning) {
+                            await db.addWord({
+                                word,
+                                phonetic: phonetic || '',
+                                meaning,
+                                example: example || '',
+                                category: category || 'imported',
+                                difficulty: difficulty || 'medium',
+                                nextReview: Date.now(),
+                                reviewCount: 0,
+                                difficultyFactor: 1.0
+                            });
+                            imported++;
+                        }
+                    }
+                    
+                    showNotification(`成功导入${imported}个单词！`);
+                    loadWordbank();
+                } catch (error) {
+                    showNotification('导入失败，请检查文件格式', 'error');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // ==================== 智能复习 ====================
+        async function loadReview() {
+            const words = await db.getWordsForReview();
+            currentReviewWords = words;
+            currentReviewIndex = 0;
+            
+            document.getElementById('reviewCount').textContent = words.length;
+            
+            if (words.length === 0) {
+                document.getElementById('reviewCard').innerHTML = '<p style="text-align:center;color:#64748b;">当前没有需要复习的单词</p>';
+                return;
+            }
+            
+            displayReviewWord();
+        }
+
+        async function displayReviewWord() {
+            if (currentReviewIndex >= currentReviewWords.length) {
+                document.getElementById('reviewCard').innerHTML = '<p style="text-align:center;color:#4ade80;">🎉 复习完成！</p>';
+                showNotification('复习完成！');
+                return;
+            }
+            
+            const word = currentReviewWords[currentReviewIndex];
+            const container = document.getElementById('reviewCard');
+            container.innerHTML = '<div class="loading"></div>';
+            
+            try {
+                // 调用Kimi生成选项
+                const messages = [{
+                    role: 'user',
+                    content: `为单词"${word.word}"生成3个干扰选项，用于英语测试题。
+                    要求：
+                    - 选项为英文释义（不是中文）
+                    - 1个正确释义（英文）
+                    - 3个干扰项需与正确答案在词义、词性或拼写上相似，具有迷惑性
+                    - 返回JSON格式：{"correct":"正确英文释义","distractors":["干扰1","干扰2","干扰3"]}`
+                }];
+                
+                const response = await callKimiAPI(messages, 0.6);
+                const options = JSON.parse(response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim());
+                
+                // 打乱选项
+                const allOptions = [options.correct, ...options.distractors];
+                for (let i = allOptions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+                }
+                
+                container.innerHTML = `
+                    <div class="review-word">${word.word}</div>
+                    <div class="options-grid">
+                        ${allOptions.map((opt, idx) => `
+                            <button class="option-btn" onclick="selectOption('${opt}', '${options.correct}')">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button class="btn btn-primary" onclick="pronounceWord('${word.word}')">🔊 发音</button>
+                `;
+                
+                // 更新进度
+                const progress = ((currentReviewIndex / currentReviewWords.length) * 100).toFixed(0);
+                document.getElementById('reviewProgress').innerHTML = `进度：${currentReviewIndex}/${currentReviewWords.length} (${progress}%)`;
+                
+            } catch (error) {
+                container.innerHTML = '<p style="color:red;">选项生成失败，使用默认模式</p>';
+            }
+        }
+
+        async function selectOption(selected, correct) {
+            const isCorrect = selected === correct;
+            const word = currentReviewWords[currentReviewIndex];
+            
+            // 显示结果
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent.trim() === correct) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent.trim() === selected && !isCorrect) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            // 更新单词数据
+            if (isCorrect) {
+                word.reviewCount++;
+                word.difficultyFactor = adjustDifficultyFactor(word.difficultyFactor, true);
+                showNotification('回答正确！');
+            } else {
+                word.difficultyFactor = adjustDifficultyFactor(word.difficultyFactor, false);
+                word.nextReview = Date.now() + 24 * 60 * 60 * 1000; // 24小时后复习
+                showNotification('答错了，24小时后会再次复习', 'error');
+            }
+            
+            word.nextReview = calculateNextReview(word.reviewCount, word.difficultyFactor, word.difficulty);
+            await db.updateWord(word.word, word);
+            
+            // 继续下一题
+            setTimeout(() => {
+                currentReviewIndex++;
+                displayReviewWord();
+            }, 2000);
+        }
+
+        // ==================== 进度统计 ====================
+        async function loadProgress() {
+            await updateStats();
+            
+            // 加载图表
+            const stats = await db.getAllStats();
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            if (chart) chart.destroy();
+            
+            const labels = stats.map(s => s.date).slice(-14);
+            const learnedData = stats.map(s => s.learned || 0).slice(-14);
+            const reviewedData = stats.map(s => s.reviewed || 0).slice(-14);
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '学习单词',
+                        data: learnedData,
+                        borderColor: '#4a6cf7',
+                        backgroundColor: 'rgba(74, 108, 247, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: '复习单词',
+                        data: reviewedData,
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '学习趋势（最近14天）'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // 加载设置
+            const dailyGoal = await db.getSetting('dailyGoal') || 10;
+            const reminderTime = await db.getSetting('reminderTime') || '20:00';
+            document.getElementById('dailyGoal').value = dailyGoal;
+            document.getElementById('reminderTime').value = reminderTime;
+        }
+
+        async function updateStats() {
+            const allWords = await db.getAllWords();
+            const today = new Date().toISOString().split('T')[0];
+            const todayStats = await db.getStats(today) || {};
+            const reviewWords = await db.getWordsForReview();
+            
+            document.getElementById('totalWords').textContent = allWords.length;
+            document.getElementById('todayLearned').textContent = todayStats.learned || 0;
+            document.getElementById('reviewPending').textContent = reviewWords.length;
+            document.getElementById('streakDays').textContent = await calculateStreak();
+        }
+
+        async function calculateStreak() {
+            const stats = await db.getAllStats();
+            const sorted = stats.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            let streak = 0;
+            const today = new Date().toISOString().split('T')[0];
+            let checkDate = new Date();
+            
+            for (const stat of sorted) {
+                const dateStr = checkDate.toISOString().split('T')[0];
+                if (stat.date === dateStr && (stat.learned > 0 || stat.reviewed > 0)) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+            
+            return streak;
+        }
+
+        // 保存设置
+        document.getElementById('saveSettings').addEventListener('click', async () => {
+            await db.setSetting('dailyGoal', parseInt(document.getElementById('dailyGoal').value));
+            await db.setSetting('reminderTime', document.getElementById('reminderTime').value);
+            await db.setSetting('difficultyAdjustment', document.getElementById('difficultyAdjustment').value);
+            showNotification('设置已保存！');
+            updateTodayProgress();
+        });
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', async () => {
+            await db.init();
+            await loadNewWordGroup();
+            await updateTodayProgress();
+            
+            // 检查浏览器通知权限
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+            
+            // 设置复习提醒
+            setInterval(checkReminders, 60000); // 每分钟检查一次
+        });
+
+        // 复习提醒
+        async function checkReminders() {
+            const now = new Date();
+            const reminderTime = await db.getSetting('reminderTime') || '20:00';
+            
+            if (now.toTimeString().startsWith(reminderTime)) {
+                const reviewWords = await db.getWordsForReview();
+                if (reviewWords.length > 0 && 'Notification' in window && Notification.permission === 'granted') {
+                    new Notification('单词复习提醒', {
+                        body: `您有${reviewWords.length}个单词需要复习！`
+                    });
+                }
+            }
+        }
+
+        // ==================== 搜索和筛选 ====================
+        document.getElementById('searchInput').addEventListener('input', async (e) => {
+            const search = e.target.value.toLowerCase();
+            const words = await db.getAllWords();
+            const filtered = words.filter(w => 
+                w.word.toLowerCase().includes(search) || 
+                w.meaning.toLowerCase().includes(search)
+            );
+            displayWords(filtered);
+        });
+
+        document.getElementById('filterCategory').addEventListener('change', async (e) => {
+            const words = await db.getAllWords({ category: e.target.value });
+            displayWords(words);
+        });
+
+        document.getElementById('filterDifficulty').addEventListener('change', async (e) => {
+            const words = await db.getAllWords({ difficulty: e.target.value });
+            displayWords(words);
+        });
+
+        document.getElementById('filterMastered').addEventListener('change', async (e) => {
+            const words = await db.getAllWords({ mastered: e.target.value });
+            displayWords(words);
+        });
+    </script>
+</body>
+</html>
